@@ -27,7 +27,7 @@ app.post("/toggle", (req, res) => {
   res.json({ status });
 });
 
-// optional: explicitly set
+// explicitly set
 app.post("/set", (req, res) => {
   const { newStatus } = req.body;
   if (newStatus === "Available" || newStatus === "Taken") {
@@ -35,6 +35,34 @@ app.post("/set", (req, res) => {
     return res.json({ status });
   }
   res.status(400).json({ error: "Invalid status" });
+});
+
+// Teams Outgoing Webhook (simple version)
+app.post("/webhook", (req, res) => {
+  const text = (req.body.text || "").trim().toLowerCase();
+  const user = req.body.from?.name || "Someone";
+
+  let replyText;
+
+  if (text === "" || text === "status") {
+    // just @featest
+    replyText = `Featest is currently ${status === "Available" ? "✅ Available" : "❌ Taken"}`;
+  } else if (text.includes("take")) {
+    status = "Taken";
+    replyText = `${user} set Featest to ❌ Taken`;
+  } else if (text.includes("free")) {
+    status = "Available";
+    replyText = `${user} set Featest to ✅ Available`;
+  } else {
+    replyText = "Unknown command. Try `@featest`, `@featest take`, or `@featest free`.";
+  }
+
+  const reply = {
+    type: "message",
+    text: replyText
+  };
+
+  res.json(reply);
 });
 
 // healthcheck
