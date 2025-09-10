@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Featest Toggle</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; margin-top: 50px; }
+    button { padding: 15px 30px; font-size: 18px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h2>Featest Status</h2>
+  <button id="toggle">Loading...</button>
+
+  <script>
+    const API = ""; // same origin on Render, so leave blank
+    const btn = document.getElementById("toggle");
+
+    async function refresh() {
+      const res = await fetch(`${API}/status`);
+      const { status } = await res.json();
+      btn.textContent = status === "Available" ? "✅ Available" : "❌ Taken";
+    }
+
+    async function toggle() {
+      const res = await fetch(`${API}/toggle`, { method: "POST" });
+      const { status } = await res.json();
+      btn.textContent = status === "Available" ? "✅ Available" : "❌ Taken";
+    }
+
+    btn.onclick = toggle;
+
+    refresh();
+    setInterval(refresh, 5000); // refresh every 5s
+  </script>
+</body>
+</html>
